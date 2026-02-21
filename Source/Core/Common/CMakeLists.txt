@@ -144,6 +144,8 @@ add_library(common
   SocketContext.h
   SpanUtils.h
   SPSCQueue.h
+  StbImage.cpp
+  StbImage.h
   StringLiteral.h
   StringUtil.cpp
   StringUtil.h
@@ -192,6 +194,7 @@ PRIVATE
   CURL::libcurl
   FatFs
   spng::spng
+  stb
   watcher
   ${VTUNE_LIBRARIES}
 )

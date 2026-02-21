@@ -15,6 +15,14 @@
     <ClInclude Include="AudioCommon\SurroundDecoder.h" />
     <ClInclude Include="AudioCommon\WASAPIStream.h" />
     <ClInclude Include="AudioCommon\WaveFile.h" />
+    <ClInclude Include="CameraCommon\CameraBackend\CameraBackend.h" />
+    <ClInclude Include="CameraCommon\CameraBackend\NullCameraBackend.h" />
+    <ClInclude Include="CameraCommon\CameraBackend\SDLCameraBackend.h" />
+    <ClInclude Include="CameraCommon\CameraInterface\CameraInterface.h" />
+    <ClInclude Include="CameraCommon\CameraInterface\NullCameraInterface.h" />
+    <ClInclude Include="CameraCommon\CameraInterface\SDLCameraInterface.h" />
+    <ClInclude Include="CameraCommon\CameraOrchestrator.h" />
+    <ClInclude Include="CameraCommon\CameraQualifier.h" />
     <ClInclude Include="Common\Align.h" />
     <ClInclude Include="Common\Analytics.h" />
     <ClInclude Include="Common\Assert.h" />
@@ -167,6 +175,7 @@
     <ClInclude Include="Common\SocketContext.h" />
     <ClInclude Include="Common\SpanUtils.h" />
     <ClInclude Include="Common\SPSCQueue.h" />
+    <ClInclude Include="Common\StbImage.h" />
     <ClInclude Include="Common\StringLiteral.h" />
     <ClInclude Include="Common\StringUtil.h" />
     <ClInclude Include="Common\Swap.h" />
@@ -831,6 +840,12 @@
     <ClCompile Include="AudioCommon\SurroundDecoder.cpp" />
     <ClCompile Include="AudioCommon\WASAPIStream.cpp" />
     <ClCompile Include="AudioCommon\WaveFile.cpp" />
+    <ClCompile Include="CameraCommon\CameraBackend\NullCameraBackend.cpp" />
+    <ClCompile Include="CameraCommon\CameraBackend\SDLCameraBackend.cpp" />
+    <ClCompile Include="CameraCommon\CameraInterface\NullCameraInterface.cpp" />
+    <ClCompile Include="CameraCommon\CameraInterface\SDLCameraInterface.cpp" />
+    <ClCompile Include="CameraCommon\CameraOrchestrator.cpp" />
+    <ClCompile Include="CameraCommon\CameraQualifier.cpp" />
     <ClCompile Include="Common\Analytics.cpp" />
     <ClCompile Include="Common\Assembler\AssemblerShared.cpp" />
     <ClCompile Include="Common\Assembler\AssemblerTables.cpp" />
@@ -891,6 +906,7 @@
     <ClCompile Include="Common\SettingsHandler.cpp" />
     <ClCompile Include="Common\SFMLHelper.cpp" />
     <ClCompile Include="Common\SocketContext.cpp" />
+    <ClCompile Include="Common\StbImage.cpp" />
     <ClCompile Include="Common\StringUtil.cpp" />
     <ClCompile Include="Common\SymbolDB.cpp" />
     <ClCompile Include="Common\Thread.cpp" />
