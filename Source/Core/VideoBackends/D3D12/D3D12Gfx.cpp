@@ -374,24 +374,27 @@ bool Gfx::BindBackbuffer(const ClearColor& clear_color)
 
 void Gfx::CheckForSwapChainChanges()
 {
-  const bool surface_changed = g_presenter->SurfaceChangedTestAndClear();
+  const auto change_info = g_presenter->SurfaceChangedTestAndClear();
   const bool surface_resized =
-      g_presenter->SurfaceResizedTestAndClear() || m_swap_chain->CheckForFullscreenChange();
-  if (!surface_changed && !surface_resized)
+      (change_info && !change_info->new_handle) || m_swap_chain->CheckForFullscreenChange();
+  if (!change_info && !surface_resized)
     return;
 
   // The swap chain could be in use from a previous frame.
   WaitForGPUIdle();
-  if (surface_changed)
+  if (change_info && change_info->new_handle)
   {
-    m_swap_chain->ChangeSurface(g_presenter->GetNewSurfaceHandle());
+    m_swap_chain->ChangeSurface(change_info->new_handle);
   }
   else
   {
     m_swap_chain->ResizeSwapChain();
   }
 
-  g_presenter->SetBackbuffer(m_swap_chain->GetWidth(), m_swap_chain->GetHeight());
+  if (change_info)
+    m_backbuffer_scale = change_info->new_scale;
+
+  g_presenter->SetBackbuffer(GetSurfaceInfo());
 }
 
 void Gfx::PresentBackbuffer()

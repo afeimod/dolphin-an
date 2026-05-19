@@ -272,7 +272,7 @@ bool VKGfx::BindBackbuffer(const ClearColor& clear_color)
     else
     {
       ERROR_LOG_FMT(VIDEO, "Unknown present error {:#010X} {}, please report.",
-                    Common::ToUnderlying(res), VkResultToString(res));
+                    std::to_underlying(res), VkResultToString(res));
       m_swap_chain->RecreateSwapChain(0, 0);
     }
 

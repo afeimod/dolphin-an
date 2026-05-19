@@ -19,7 +19,7 @@
 #include <fstream>
 
 Metal::Gfx::Gfx(MRCOwned<CAMetalLayer*> layer, const WindowSystemInfo& wsi)
-  : m_layer(std::move(layer))
+    : m_layer(std::move(layer))
 {
   UpdateActiveConfig();
   [m_layer setDisplaySyncEnabled:g_ActiveConfig.bVSyncActive];
@@ -509,7 +509,7 @@ void Metal::Gfx::SetupSurface(u32 width, u32 height, float scale)
       m_bb_texture.get(), nullptr, std::vector<AbstractTexture*>{}, width, height, 1, 1);
 
   if (g_presenter)
-    g_presenter->SetBackbuffer({ width, height, scale, format });
+    g_presenter->SetBackbuffer({width, height, scale, format});
 }
 
 SurfaceInfo Metal::Gfx::GetSurfaceInfo() const

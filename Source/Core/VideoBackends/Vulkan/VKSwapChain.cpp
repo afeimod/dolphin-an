@@ -155,8 +155,8 @@ std::unique_ptr<SwapChain> SwapChain::Create(const WindowSystemInfo& wsi, VkSurf
                                              bool vsync)
 {
   std::unique_ptr<SwapChain> swap_chain = std::make_unique<SwapChain>(wsi, surface, vsync);
-  if (!swap_chain->CreateSwapChain(wsi.render_surface_width, wsi.render_surface_height)
-      || !swap_chain->SetupSwapChainImages())
+  if (!swap_chain->CreateSwapChain(wsi.render_surface_width, wsi.render_surface_height) ||
+      !swap_chain->SetupSwapChainImages())
   {
     return nullptr;
   }

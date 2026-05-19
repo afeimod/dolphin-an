@@ -106,7 +106,6 @@ std::unique_ptr<GLContext> GLContext::Create(const WindowSystemInfo& wsi, bool s
   if (wsi.type == WindowSystemType::X11)
     context = std::make_unique<GLContextEGLX11>();
 #endif
-  
 #endif
 #if HAVE_EGL && HAVE_WAYLAND
   if (wsi.type == WindowSystemType::Wayland)

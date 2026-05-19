@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include <wayland-client-protocol.h>
+#include <wayland-egl.h>
 #include "Common/DynamicLibrary.h"
 #include "Common/GL/GLInterface/EGL.h"
 

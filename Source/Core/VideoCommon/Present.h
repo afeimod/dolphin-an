@@ -89,7 +89,8 @@ public:
   {
     ChangeSurface(nullptr, width, height, scale);
   }
-  struct SurfaceChangedInfo {
+  struct SurfaceChangedInfo
+  {
     void* new_handle;  ///< New surface handle if changed, else null
     int new_width;     ///< New surface width
     int new_height;    ///< New surface height

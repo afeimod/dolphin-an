@@ -146,7 +146,7 @@ private:
                                info.render_surface_scale);
 }
 
-- (void)windowDidChangeScreen:(NSNotification *)notification
+- (void)windowDidChangeScreen:(NSNotification*)notification
 {
   if (NSWindow* window = _platform->Window())
     if (CALayer* layer = [[window contentView] layer])

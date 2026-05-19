@@ -85,6 +85,8 @@ Common::Flag s_is_booting;
 bool s_game_metadata_is_valid = false;
 }  // Anonymous namespace
 
+static float GetRenderSurfaceScale(JNIEnv* env);
+
 void UpdatePointer()
 {
   // Update touch pointer
@@ -447,7 +449,11 @@ JNIEXPORT void JNICALL Java_org_dolphinemu_dolphinemu_NativeLibrary_SurfaceChang
     __android_log_print(ANDROID_LOG_ERROR, DOLPHIN_TAG, "Error: Surface is null.");
 
   if (g_presenter)
-    g_presenter->ChangeSurface(s_surf);
+  {
+    const u32 width = s_surf ? static_cast<u32>(ANativeWindow_getWidth(s_surf)) : 0;
+    const u32 height = s_surf ? static_cast<u32>(ANativeWindow_getHeight(s_surf)) : 0;
+    g_presenter->ChangeSurface(s_surf, width, height, GetRenderSurfaceScale(env));
+  }
 
   s_surface_cv.notify_all();
 }
@@ -470,7 +476,11 @@ JNIEXPORT void JNICALL Java_org_dolphinemu_dolphinemu_NativeLibrary_SurfaceDestr
   std::lock_guard surface_guard(s_surface_lock);
 
   if (g_presenter)
-    g_presenter->ChangeSurface(nullptr);
+  {
+    g_presenter->ChangeSurface(nullptr, g_presenter->GetBackbufferWidth(),
+                               g_presenter->GetBackbufferHeight(),
+                               g_presenter->GetBackbufferScale());
+  }
 
   if (s_surf)
   {

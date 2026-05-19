@@ -125,9 +125,9 @@ bool Metal::VideoBackend::Initialize(const WindowSystemInfo& wsi)
     ObjectCache::Initialize(std::move(adapter));
     g_state_tracker = std::make_unique<StateTracker>();
 
-    return InitializeShared(
-        std::make_unique<Gfx>(std::move(layer), wsi), std::make_unique<VertexManager>(),
-        std::make_unique<PerfQuery>(), std::make_unique<BoundingBox>());
+    return InitializeShared(std::make_unique<Gfx>(std::move(layer), wsi),
+                            std::make_unique<VertexManager>(), std::make_unique<PerfQuery>(),
+                            std::make_unique<BoundingBox>());
   }
 }
 

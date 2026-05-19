@@ -133,7 +133,9 @@ bool GLContextAGL::ClearCurrent()
 void GLContextAGL::Update(u32 width, u32 height)
 {
   GLContext::Update(width, height);
-  dispatch_sync(dispatch_get_main_queue(), ^{ [m_context update]; });
+  dispatch_sync(dispatch_get_main_queue(), ^{
+    [m_context update];
+  });
 }
 
 void GLContextAGL::SwapInterval(int interval)
