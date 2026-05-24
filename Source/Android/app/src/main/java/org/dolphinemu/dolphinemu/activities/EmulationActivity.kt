@@ -36,7 +36,7 @@ import org.dolphinemu.dolphinemu.R
 import org.dolphinemu.dolphinemu.databinding.ActivityEmulationBinding
 import org.dolphinemu.dolphinemu.databinding.DialogInputAdjustBinding
 import org.dolphinemu.dolphinemu.databinding.DialogNfcFiguresManagerBinding
-import org.dolphinemu.dolphinemu.features.gba.GbaEmulationActivity
+import org.dolphinemu.dolphinemu.features.gba.GbaEmulationManager
 import org.dolphinemu.dolphinemu.features.gba.GbaLibrary
 import org.dolphinemu.dolphinemu.features.infinitybase.InfinityConfig
 import org.dolphinemu.dolphinemu.features.infinitybase.model.Figure
@@ -74,7 +74,7 @@ class EmulationActivity : AppCompatActivity(), ThemeProvider {
 
     private lateinit var settings: Settings
 
-    private lateinit var gba: GbaEmulationActivity
+    private lateinit var gba: GbaEmulationManager
 
     override var themeId = 0
 
@@ -215,7 +215,8 @@ class EmulationActivity : AppCompatActivity(), ThemeProvider {
         binding = ActivityEmulationBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        gba = GbaEmulationActivity(this, binding)
+        gba = GbaEmulationManager(this, binding)
+        gba.initSettings(settings) { emulationFragment?.refreshInputOverlay() }
         gba.initViews()
 
         setInsets()
@@ -553,10 +554,11 @@ class EmulationActivity : AppCompatActivity(), ThemeProvider {
             MENU_ACTION_GBA_SNAP -> gba.toggleGBASnap()
             MENU_ACTION_GBA_VOLUME -> gba.adjustGbaVolume()
             MENU_ACTION_GBA_RESET -> {
-                gba.resetGBAScreens();
+                gba.resetGBAScreens()
                 binding.root.post { gba.applyGbaLayout() }
             }
             MENU_ACTION_GBA_RESET_CORE -> gba.resetGbaCore()
+            MENU_ACTION_GBA_SLOT -> gba.showGbaSlotSelection()
         }
     }
 
@@ -1127,7 +1129,7 @@ class EmulationActivity : AppCompatActivity(), ThemeProvider {
         const val MENU_ACTION_GBA_RESET_CORE = 41
         const val MENU_ACTION_GBA_CONTROLS = 42
         const val MENU_ACTION_GBA_VOLUME = 43
-        private const val MENU_ID_GBA_VOLUME = 0x10000001
+        const val MENU_ACTION_GBA_SLOT = 44
 
         init {
             buttonsActionsMap.apply {
@@ -1146,6 +1148,7 @@ class EmulationActivity : AppCompatActivity(), ThemeProvider {
                 append(R.id.menu_emulation_gba_reset, MENU_ACTION_GBA_RESET)
                 append(R.id.menu_emulation_gba_reset_core, MENU_ACTION_GBA_RESET_CORE)
                 append(R.id.menu_emulation_gba_volume, MENU_ACTION_GBA_VOLUME)
+                append(R.id.menu_emulation_gba_slot, MENU_ACTION_GBA_SLOT)
             }
         }
 

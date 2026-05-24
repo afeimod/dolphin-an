@@ -767,27 +767,27 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
     private fun addGbaOverlayControls(orientation: String) {
         gbaOverlayButtons.add(
             initializeOverlayButton(
-                context, R.drawable.gcpad_a, R.drawable.gcpad_a_pressed,
+                context, R.drawable.gba_a, R.drawable.gba_a_pressed,
                 ButtonType.BUTTON_A + GBA_BUTTON_ID_OFFSET,
-                ControlId.GCPAD_A_BUTTON, orientation, false
+                ControlId.GBA_A_BUTTON, orientation, false
             )
         )
 
         gbaOverlayButtons.add(
             initializeOverlayButton(
-                context, R.drawable.gcpad_b, R.drawable.gcpad_b_pressed,
+                context, R.drawable.gba_b, R.drawable.gba_b_pressed,
                 ButtonType.BUTTON_B + GBA_BUTTON_ID_OFFSET,
-                ControlId.GCPAD_B_BUTTON, orientation, false
+                ControlId.GBA_B_BUTTON, orientation, false
             )
         )
 
         gbaOverlayButtons.add(
             initializeOverlayButton(
                 context,
-                R.drawable.gcpad_start,
-                R.drawable.gcpad_start_pressed,
+                R.drawable.gba_start,
+                R.drawable.gba_start_pressed,
                 ButtonType.BUTTON_START + GBA_BUTTON_ID_OFFSET,
-                ControlId.GCPAD_START_BUTTON,
+                ControlId.GBA_START_BUTTON,
                 orientation,
                 false
             )
@@ -795,35 +795,35 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
 
         gbaOverlayButtons.add(
             initializeOverlayButton(
-                context, R.drawable.gcpad_z, R.drawable.gcpad_z_pressed,
+                context, R.drawable.gba_select, R.drawable.gba_select_pressed,
                 ButtonType.BUTTON_Z + GBA_BUTTON_ID_OFFSET,
-                ControlId.GCPAD_Z_BUTTON, orientation, false
+                ControlId.GBA_SELECT_BUTTON, orientation, false
             )
         )
 
         gbaOverlayButtons.add(
             initializeOverlayButton(
-                context, R.drawable.gcpad_l, R.drawable.gcpad_l_pressed,
+                context, R.drawable.gba_l, R.drawable.gba_l_pressed,
                 ButtonType.TRIGGER_L + GBA_BUTTON_ID_OFFSET,
-                ControlId.GCPAD_L_DIGITAL, orientation, false
+                ControlId.GBA_L_BUTTON, orientation, false
             )
         )
 
         gbaOverlayButtons.add(
             initializeOverlayButton(
-                context, R.drawable.gcpad_r, R.drawable.gcpad_r_pressed,
+                context, R.drawable.gba_r, R.drawable.gba_r_pressed,
                 ButtonType.TRIGGER_R + GBA_BUTTON_ID_OFFSET,
-                ControlId.GCPAD_R_DIGITAL, orientation, false
+                ControlId.GBA_R_BUTTON, orientation, false
             )
         )
 
         gbaOverlayDpads.add(
             initializeOverlayDpad(
-                context, R.drawable.gcwii_dpad, R.drawable.gcwii_dpad_pressed_one_direction,
-                R.drawable.gcwii_dpad_pressed_two_directions,
+                context, R.drawable.gba_dpad, R.drawable.gba_dpad_pressed_one_direction,
+                R.drawable.gba_dpad_pressed_two_direction,
                 ButtonType.BUTTON_UP + GBA_BUTTON_ID_OFFSET,
-                ControlId.GCPAD_DPAD_UP, ControlId.GCPAD_DPAD_DOWN,
-                ControlId.GCPAD_DPAD_LEFT, ControlId.GCPAD_DPAD_RIGHT, orientation
+                ControlId.GBA_DPAD_UP, ControlId.GBA_DPAD_DOWN,
+                ControlId.GBA_DPAD_LEFT, ControlId.GBA_DPAD_RIGHT, orientation
             )
         )
     }
@@ -1241,9 +1241,20 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
             gbaOverlayDpads.clear()
             gbaControllerIndex = -1
 
+            val selectedSlot = IntSetting.MAIN_GBA_ACTIVE_SLOT.int
+            if (getSettingForSIDevice(selectedSlot).int == EMULATED_GBA_CONTROLLER) {
+                gbaControllerIndex = selectedSlot
+            } else {
+                for (i in 0 until 4) {
+                    if (getSettingForSIDevice(i).int == EMULATED_GBA_CONTROLLER) {
+                        gbaControllerIndex = i
+                        break
+                    }
+                }
+            }
+
             for (i in 0 until 4) {
                 if (getSettingForSIDevice(i).int == EMULATED_GBA_CONTROLLER) {
-                    if (gbaControllerIndex < 0) gbaControllerIndex = i
                     if (!gbaRegistered[i]) {
                         InputOverrider.registerGba(i)
                         gbaRegistered[i] = true

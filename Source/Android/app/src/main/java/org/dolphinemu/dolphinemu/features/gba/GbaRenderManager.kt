@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.os.Handler
 import android.os.HandlerThread
 import java.nio.ByteBuffer
+import androidx.core.graphics.createBitmap
 
 object GbaRenderManager {
     private val bitmaps = arrayOfNulls<Bitmap>(4)
@@ -19,37 +20,44 @@ object GbaRenderManager {
 
     fun isAttached() = attached
 
+    private val renderRunnables = Array(4) { slot -> RenderFrameRunnable(slot) }
+
     fun onFrame(slot: Int, buffer: ByteBuffer) {
-        if (!attached || slot < 0 || slot >= 4) return
+        if (!attached || slot !in 0..3) return
 
         buffer.rewind()
         val frameSize = getFrameSize(buffer.remaining()) ?: return
-        val bufferCopy = getFrameBuffer(slot, frameSize)
+        val bitmap = getBitmap(slot, frameSize)
 
-        synchronized(bufferCopy) {
-            bufferCopy.rewind()
-            bufferCopy.put(buffer)
+        buffer.rewind()
+        bitmap.copyPixelsFromBuffer(buffer)
+
+        val runnable = renderRunnables[slot].apply {
+            this.frameSize = frameSize
+            this.bitmap = bitmap
         }
+        handler.post(runnable)
+    }
 
-        handler.post {
-            val view = activeViews.firstOrNull { it.gbaSlot == slot } ?: return@post
-            if (!view.holder.surface.isValid) return@post
+    private class RenderFrameRunnable(private val slot: Int) : Runnable {
+        var frameSize: FrameSize? = null
+        var bitmap: Bitmap? = null
 
-            val bitmap = getBitmap(slot, frameSize)
+        override fun run() {
+            val currentSize = frameSize ?: return
+            val currentBitmap = bitmap ?: return
 
-            view.updateNativeDimensions(frameSize.width, frameSize.height)
+            if (!attached) return
+            val view = activeViews.firstOrNull { it.gbaSlot == slot } ?: return
+            if (!view.holder.surface.isValid) return
 
-            synchronized(bufferCopy) {
-                bufferCopy.rewind()
-                bitmap.copyPixelsFromBuffer(bufferCopy)
-            }
-
-            view.drawFrame(bitmap)
+            view.updateNativeDimensions(currentSize.width, currentSize.height)
+            view.drawFrame(currentBitmap)
         }
     }
 
     fun requestRedraw(slot: Int) {
-        if (!attached || slot < 0 || slot >= 4) return
+        if (!attached || slot !in 0..3) return
 
         handler.post {
             val view = activeViews.firstOrNull { it.gbaSlot == slot } ?: return@post
@@ -83,37 +91,15 @@ object GbaRenderManager {
             else -> null
         }
 
-    private fun getFrameBuffer(slot: Int, frameSize: FrameSize): ByteBuffer {
-        val byteCount = frameSize.width * frameSize.height * BYTES_PER_PIXEL
-        val existing = frameBuffers[slot]
-
-        if (existing != null && existing.capacity() == byteCount) {
-            return existing
-        }
-
-        return ByteBuffer.allocateDirect(byteCount).also {
-            frameBuffers[slot] = it
-        }
-    }
-
     private fun getBitmap(slot: Int, frameSize: FrameSize): Bitmap {
+        val (w, h) = frameSize
         val existing = bitmaps[slot]
 
-        if (
-            existing != null &&
-            existing.width == frameSize.width &&
-            existing.height == frameSize.height
-        ) {
+        if (existing != null && existing.width == w && existing.height == h) {
             return existing
         }
 
-        return Bitmap.createBitmap(
-            frameSize.width,
-            frameSize.height,
-            Bitmap.Config.ARGB_8888
-        ).also {
-            bitmaps[slot] = it
-        }
+        return createBitmap(w, h).also { bitmaps[slot] = it }
     }
 
     fun detach() {

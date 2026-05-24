@@ -19,4 +19,8 @@
         android:id="@+id/menu_emulation_gba_volume"
         android:title="@string/emulation_gba_volume" />
 
+    <item
+        android:id="@+id/menu_emulation_gba_slot"
+        android:title="@string/emulation_gba_slot_selection" />
+
 </menu>

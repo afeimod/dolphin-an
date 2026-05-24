@@ -2446,6 +2446,11 @@ class SettingsFragmentPresenter(
             }
             13 -> {
                 // GBA(integrated)
+                val gbaPad = EmulatedController.getGbaPad(gcPadNumber)
+
+                if (!TextUtils.isEmpty(gameId)) {
+                    addControllerPerGameSettings(sl, gbaPad, gcPadNumber)
+                } else {
                 sl.add(HeaderSetting(context, R.string.gba_settings, 0))
                 sl.add(
                     FilePicker(
@@ -2457,6 +2462,9 @@ class SettingsFragmentPresenter(
                         null
                     )
                 )
+                    addControllerMetaSettings(sl, gbaPad)
+                    addControllerMappingSettings(sl, gbaPad, null)
+                }
             }
         }
     }

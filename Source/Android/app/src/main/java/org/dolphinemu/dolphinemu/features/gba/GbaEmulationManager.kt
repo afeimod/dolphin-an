@@ -9,7 +9,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.edit
-import androidx.core.view.doOnLayout
 import androidx.fragment.app.FragmentManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.slider.Slider
@@ -18,10 +17,13 @@ import org.dolphinemu.dolphinemu.activities.EmulationActivity
 import org.dolphinemu.dolphinemu.databinding.ActivityEmulationBinding
 import org.dolphinemu.dolphinemu.features.input.model.InputOverrider
 import org.dolphinemu.dolphinemu.features.settings.model.IntSetting
+import org.dolphinemu.dolphinemu.features.settings.model.Settings
+import org.dolphinemu.dolphinemu.features.settings.ui.MenuTag
+import org.dolphinemu.dolphinemu.features.settings.ui.SettingsActivity
 import org.dolphinemu.dolphinemu.overlay.InputOverlay
 import org.dolphinemu.dolphinemu.R
 
-class GbaEmulationActivity(
+class GbaEmulationManager(
     private val activity: EmulationActivity,
     private val binding: ActivityEmulationBinding
 ) {
@@ -29,8 +31,16 @@ class GbaEmulationActivity(
     val lastGbaTapTimes = mutableMapOf<Int, Long>()
     var isGbaLocked = false
     private var isMenuOpen = false
-    private var lockedLandscapeLayoutGeneration = 0
     private var isWaitingForGcOffsetReset = false
+
+    private var settings: Settings? = null
+    private var onRefreshOverlay: (() -> Unit)? = null
+
+    private val slotPrefs = (0 until 4).associateWith { slot ->
+        activity.getSharedPreferences("$PREF_GBA_OVERLAY_GLOBAL$slot", Context.MODE_PRIVATE)
+    }
+    private val globalGbaPrefs =
+        activity.getSharedPreferences(PREF_GBA_OVERLAY_GLOBAL, Context.MODE_PRIVATE)
 
     // Property to handle aspect ratio calculations consistently.
     private val GbaOverlayView.aspectRatio: Float
@@ -40,7 +50,7 @@ class GbaEmulationActivity(
             1.5f
         }
 
-// Check if menu is open so Gba screens don't conflict with touch.
+    // Check if menu is open so Gba screens don't conflict with touch.
     private val backStackListener = FragmentManager.OnBackStackChangedListener {
         val fm = activity.supportFragmentManager
         val menuOpen =
@@ -50,27 +60,29 @@ class GbaEmulationActivity(
         if (!isMenuOpen && !isGbaLocked) reattachTouchListeners()
     }
 
-    private fun slotPrefs(slot: Int) =
-        activity.getSharedPreferences("gba_overlay_${slot}", Context.MODE_PRIVATE)
+    fun initSettings(settings: Settings, onRefreshOverlay: () -> Unit) {
+        this.settings = settings
+        this.onRefreshOverlay = onRefreshOverlay
+    }
 
     private fun activeGbaSlots() = (0 until 4).filter {
         IntSetting.getSettingForSIDevice(it).int == InputOverlay.EMULATED_GBA_CONTROLLER
     }
 
     fun initViews() {
-        val globalGbaPrefs = activity.getSharedPreferences("gba_overlay", Context.MODE_PRIVATE)
-        isGbaLocked = globalGbaPrefs.getBoolean("gba_locked", false)
+        isGbaLocked = globalGbaPrefs.getBoolean(PREF_GBA_LOCKED, false)
         activity.supportFragmentManager.addOnBackStackChangedListener(backStackListener)
 
         for (slot in activeGbaSlots()) {
             val view = GbaOverlayView(activity).apply {
                 gbaSlot = slot
-                onDimensionsChanged = { requestGbaLayout() }
+                onDimensionsChanged = { applyGbaLayout() }
                 visibility = View.VISIBLE
             }
 
-            val sp = slotPrefs(slot)
-            val sw = sp.getFloat("gba_width", DEFAULT_GBA_WIDTH).coerceIn(120f, 960f)
+            val sp = slotPrefs.getValue(slot)
+            val sw = sp.getFloat(PREF_GBA_WIDTH, DEFAULT_GBA_WIDTH)
+                .coerceIn(GBA_MIN_WIDTH, GBA_MAX_WIDTH)
             val sh = sw / view.aspectRatio
 
             binding.root.addView(view, 0, FrameLayout.LayoutParams(sw.toInt(), sh.toInt()))
@@ -83,7 +95,6 @@ class GbaEmulationActivity(
 
         if (gbaViews.isNotEmpty() && NativeLibrary.IsGameMetadataValid()) {
             GbaRenderManager.attach(gbaViews)
-            binding.root.doOnLayout { requestGbaLayout(retryLockedLandscape = true) }
         }
     }
 
@@ -104,7 +115,7 @@ class GbaEmulationActivity(
             } else {
                 GbaRenderManager.attach(gbaViews)
             }
-            requestGbaLayout(retryLockedLandscape = true)
+            binding.root.post { applyGbaLayout() }
         }
     }
 
@@ -121,7 +132,7 @@ class GbaEmulationActivity(
     fun onConfigurationChanged() {
         if (gbaViews.isNotEmpty()) {
             GbaRenderManager.updateViews(gbaViews)
-            requestGbaLayout(retryLockedLandscape = true)
+            binding.root.post { applyGbaLayout() }
         }
     }
 
@@ -154,21 +165,19 @@ class GbaEmulationActivity(
     fun reattachTouchListeners() {
         if (isGbaLocked) return
         gbaViews.forEach { view ->
-            val slot = view.gbaSlot
-            attachGbaTouchListener(view, slot, slotPrefs(slot))
+            attachGbaTouchListener(view, view.gbaSlot, slotPrefs.getValue(view.gbaSlot))
         }
     }
 
     private fun attachGbaTouchListener(
         view: GbaOverlayView,
         slot: Int,
-        slotPrefs: android.content.SharedPreferences
+        sp: android.content.SharedPreferences
     ) {
         var dragX = 0f
         var dragY = 0f
-        val params = view.layoutParams as FrameLayout.LayoutParams
-        var cw = params.width.toFloat()
-        var ch = params.height.toFloat()
+        var cw = view.layoutParams.width.toFloat()
+        var ch = view.layoutParams.height.toFloat()
 
         val scaleDetector = ScaleGestureDetector(
             activity,
@@ -179,7 +188,7 @@ class GbaEmulationActivity(
                     val sf = d.scaleFactor
                     val ow = cw
                     val oh = ch
-                    cw = (cw * sf).coerceIn(120f, 960f)
+                    cw = (cw * sf).coerceIn(GBA_MIN_WIDTH, GBA_MAX_WIDTH)
                     ch = cw / nativeRatio
                     view.x += (ow - cw) / 2f
                     view.y += (oh - ch) / 2f
@@ -189,11 +198,11 @@ class GbaEmulationActivity(
                     p.height = ch.toInt()
                     view.layoutParams = p
 
-                    slotPrefs.edit {
-                        putFloat("gba_width", cw)
-                        putFloat("gba_height", ch)
-                        putFloat("gba_x", view.x)
-                        putFloat("gba_y", view.y)
+                    sp.edit {
+                        putFloat(PREF_GBA_WIDTH, cw)
+                        putFloat(PREF_GBA_HEIGHT, ch)
+                        putFloat(PREF_GBA_X, view.x)
+                        putFloat(PREF_GBA_Y, view.y)
                     }
                     return true
                 }
@@ -220,9 +229,9 @@ class GbaEmulationActivity(
                     val last = lastGbaTapTimes[slot] ?: 0L
                     if (now - last < 300) view.onDoubleTap()
                     lastGbaTapTimes[slot] = now
-                    slotPrefs.edit {
-                        putFloat("gba_x", v.x)
-                        putFloat("gba_y", v.y)
+                    sp.edit {
+                        putFloat(PREF_GBA_X, v.x)
+                        putFloat(PREF_GBA_Y, v.y)
                     }
                 }
             }
@@ -243,8 +252,8 @@ class GbaEmulationActivity(
             else -> restoreUnlockedLayout()
         }
 
-        activity.getSharedPreferences("gba_overlay", Context.MODE_PRIVATE).edit {
-            putBoolean("gba_locked", isGbaLocked)
+        globalGbaPrefs.edit {
+            putBoolean(PREF_GBA_LOCKED, isGbaLocked)
         }
         activeGbaSlots().forEach { applyStoredGbaVolume(it) }
     }
@@ -269,12 +278,11 @@ class GbaEmulationActivity(
             else -> 4f / 3f
         }
 
-        val estimatedGcWidth = (rootHeight * aspectRatio).toInt().coerceAtMost(rootWidth)
-        val maxSidebarWidth = (rootWidth - estimatedGcWidth).coerceAtLeast(0)
         val rawSidebarWidth = if (gcDrawWidth > 0) {
             (rootWidth - gcDrawWidth).coerceAtLeast(0)
         } else {
-            maxSidebarWidth
+            (rootWidth - (rootHeight * aspectRatio).toInt()
+                .coerceAtMost(rootWidth)).coerceAtLeast(0)
         }
 
         val gcHorizontalMargin = if (aspectMode == 1) rawSidebarWidth / 2 else 0
@@ -318,11 +326,9 @@ class GbaEmulationActivity(
         val gbaTop = (rootHeight - gcHeight) / 2 + gcHeight
         val availableHeight = rootHeight - gbaTop
         val maxHeight = 400
-
         val columns = if (count <= 2) count else 2
-        val rows = if (count <= 2) 1 else 2
         val slotWidth = rootWidth / columns
-        val slotHeight = availableHeight / rows
+        val slotHeight = availableHeight / columns
 
         gbaViews.forEachIndexed { index, view ->
             val ratio = view.aspectRatio
@@ -362,15 +368,15 @@ class GbaEmulationActivity(
     }
 
     private fun restoreViewFromPrefs(view: GbaOverlayView, slot: Int, index: Int) {
-        val sp = slotPrefs(slot)
-        val sw = sp.getFloat("gba_width", DEFAULT_GBA_WIDTH).coerceIn(120f, 960f)
+        val sp = slotPrefs.getValue(slot)
+        val sw =
+            sp.getFloat(PREF_GBA_WIDTH, DEFAULT_GBA_WIDTH).coerceIn(GBA_MIN_WIDTH, GBA_MAX_WIDTH)
         val sh = sw / view.aspectRatio
-
         val screenW = activity.resources.displayMetrics.widthPixels.toFloat()
         val screenH = activity.resources.displayMetrics.heightPixels.toFloat()
 
-        var sx = sp.getFloat("gba_x", DEFAULT_GBA_X + index * GBA_RESET_OFFSET)
-        var sy = sp.getFloat("gba_y", screenH - sh - DEFAULT_GBA_X - index * GBA_RESET_OFFSET)
+        var sx = sp.getFloat(PREF_GBA_X, DEFAULT_GBA_X + index * GBA_RESET_OFFSET)
+        var sy = sp.getFloat(PREF_GBA_Y, screenH - sh - DEFAULT_GBA_X - index * GBA_RESET_OFFSET)
 
         if (sx < 0 || sx > screenW) sx = DEFAULT_GBA_X + index * GBA_RESET_OFFSET
         if (sy < 0 || sy > screenH) sy = screenH - sh - DEFAULT_GBA_X
@@ -382,31 +388,8 @@ class GbaEmulationActivity(
     fun toggleGBASnap() {
         isGbaLocked = !isGbaLocked
         if (!isGbaLocked) GbaLibrary.setGCLeftOffset(0)
-        requestGbaLayout(retryLockedLandscape = true)
+        binding.root.post { applyGbaLayout() }
     }
-
-    private fun requestGbaLayout(retryLockedLandscape: Boolean = false) {
-        binding.root.post {
-            applyGbaLayout()
-            if (retryLockedLandscape) scheduleLockedLandscapeLayoutRetries()
-        }
-    }
-
-    private fun scheduleLockedLandscapeLayoutRetries() {
-        if (!isLockedLandscape()) return
-        val generation = ++lockedLandscapeLayoutGeneration
-        val retryDelays = longArrayOf(100L, 300L)
-        retryDelays.forEach { delayMs ->
-            binding.root.postDelayed({
-                if (generation == lockedLandscapeLayoutGeneration && isLockedLandscape()) {
-                    applyGbaLayout()
-                }
-            }, delayMs)
-        }
-    }
-
-    private fun isLockedLandscape(): Boolean =
-        isGbaLocked && activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     fun resetGBAScreens() {
         if (gbaViews.isEmpty() || isGbaLocked) return
@@ -416,11 +399,11 @@ class GbaEmulationActivity(
                 val x = DEFAULT_GBA_X + index * GBA_RESET_OFFSET
                 val y = screenHeight - DEFAULT_GBA_HEIGHT - DEFAULT_GBA_X - index * GBA_RESET_OFFSET
 
-                slotPrefs(view.gbaSlot).edit {
-                    putFloat("gba_x", x)
-                    putFloat("gba_y", y)
-                    putFloat("gba_width", DEFAULT_GBA_WIDTH)
-                    putFloat("gba_height", DEFAULT_GBA_HEIGHT)
+                slotPrefs.getValue(view.gbaSlot).edit {
+                    putFloat(PREF_GBA_X, x)
+                    putFloat(PREF_GBA_Y, y)
+                    putFloat(PREF_GBA_WIDTH, DEFAULT_GBA_WIDTH)
+                    putFloat(PREF_GBA_HEIGHT, DEFAULT_GBA_HEIGHT)
                 }
 
                 view.setBounds(DEFAULT_GBA_WIDTH.toInt(), DEFAULT_GBA_HEIGHT.toInt(), x, y)
@@ -481,16 +464,69 @@ class GbaEmulationActivity(
     private fun applyStoredGbaVolume(slot: Int) = setGbaVolume(slot, getGbaVolumePercent(slot))
 
     private fun getGbaVolumePercent(slot: Int): Int =
-        slotPrefs(slot).getInt(GBA_VOLUME_PREF, 100).coerceIn(0, 100)
+        slotPrefs.getValue(slot).getInt(GBA_VOLUME_PREF, 100).coerceIn(0, 100)
 
     private fun setGbaVolumePercent(slot: Int, percent: Int) {
         val clampedPercent = percent.coerceIn(0, 100)
-        slotPrefs(slot).edit { putInt(GBA_VOLUME_PREF, clampedPercent) }
+        slotPrefs.getValue(slot).edit { putInt(GBA_VOLUME_PREF, clampedPercent) }
         setGbaVolume(slot, clampedPercent)
     }
 
     private fun setGbaVolume(slot: Int, percent: Int) {
-        GbaLibrary.setGbaVolume(slot, percent.coerceIn(0, 100) * MIXER_MAX_VOLUME / 100)
+        GbaLibrary.setGbaVolume(slot, percent * MIXER_MAX_VOLUME / 100)
+    }
+
+    fun showGbaSlotSelection() {
+        val activeSlots = activeGbaSlots()
+        if (activeSlots.isEmpty()) {
+            MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.emulation_gba_slot_selection)
+                .setPositiveButton(R.string.ok, null)
+                .show()
+            return
+        }
+
+        val currentValue = getGbaActiveSlot()
+        var checkedItem = -1
+
+        // Create slot entries (only show slots that are active)
+        val slotEntries = activeSlots.map { slot ->
+            activity.getString(R.string.gba_slot_name, slot + 1)
+        }.toTypedArray()
+
+        for (i in activeSlots.indices) {
+            if (activeSlots[i] == currentValue) {
+                checkedItem = i
+                break
+            }
+        }
+
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.emulation_gba_slot_selection)
+            .setSingleChoiceItems(
+                slotEntries,
+                checkedItem
+            ) { dialog, indexSelected ->
+                val selectedSlot = activeSlots[indexSelected]
+                setGbaActiveSlot(selectedSlot)
+                dialog.dismiss()
+                onRefreshOverlay?.invoke()
+            }
+            .setNeutralButton(R.string.emulation_more_controller_settings) { _, _ ->
+                SettingsActivity.launch(activity, MenuTag.SETTINGS)
+            }
+            .show()
+    }
+
+    fun getGbaActiveSlot(): Int {
+        return IntSetting.MAIN_GBA_ACTIVE_SLOT.int
+    }
+
+    private fun setGbaActiveSlot(slot: Int) {
+        val s = settings
+        if (s != null) {
+            IntSetting.MAIN_GBA_ACTIVE_SLOT.setInt(s, slot)
+        }
     }
 
     private companion object {
@@ -498,7 +534,15 @@ class GbaEmulationActivity(
         const val DEFAULT_GBA_HEIGHT = 320f
         const val DEFAULT_GBA_X = 16f
         const val GBA_RESET_OFFSET = 20f
-        private const val GBA_VOLUME_PREF = "gba_volume_percent"
-        private const val MIXER_MAX_VOLUME = 0xff
+        const val PREF_GBA_OVERLAY_GLOBAL = "gba_overlay"
+        const val PREF_GBA_LOCKED = "gba_locked"
+        const val PREF_GBA_WIDTH = "gba_width"
+        const val PREF_GBA_HEIGHT = "gba_height"
+        const val PREF_GBA_X = "gba_x"
+        const val PREF_GBA_Y = "gba_y"
+        const val GBA_MIN_WIDTH = 120f
+        const val GBA_MAX_WIDTH = 960f
+        const val GBA_VOLUME_PREF = "gba_volume_percent"
+        const val MIXER_MAX_VOLUME = 255
     }
 }
