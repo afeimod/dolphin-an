@@ -821,7 +821,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
         gbaOverlayDpads.add(
             initializeOverlayDpad(
                 context, R.drawable.gba_dpad, R.drawable.gba_dpad_pressed_one_direction,
-                R.drawable.gba_dpad_pressed_two_direction,
+                R.drawable.gba_dpad_pressed_two_directions,
                 ButtonType.BUTTON_UP + GBA_BUTTON_ID_OFFSET,
                 ControlId.GBA_DPAD_UP, ControlId.GBA_DPAD_DOWN,
                 ControlId.GBA_DPAD_LEFT, ControlId.GBA_DPAD_RIGHT, orientation
