@@ -5,8 +5,8 @@
 
 #include "Common/FileUtil.h"
 #include "Common/IniFile.h"
-#include "Core/HW/GCKeyboard.h"
 #include "Core/HW/GBAPad.h"
+#include "Core/HW/GCKeyboard.h"
 #include "Core/HW/GCPad.h"
 #include "Core/HW/Wiimote.h"
 #include "Core/HW/WiimoteEmu/WiimoteEmu.h"
