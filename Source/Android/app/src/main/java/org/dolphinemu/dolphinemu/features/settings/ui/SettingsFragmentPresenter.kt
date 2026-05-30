@@ -2457,7 +2457,7 @@ class SettingsFragmentPresenter(
                         context,
                         StringSetting.getGBARomPath(gcPadNumber),
                         R.string.gba_rom_path,
-                        R.string.gba_rom_path_description,
+                        0,
                         fragmentView.activityResultLaunchers.requestGbaRomFile,
                         null
                     )

@@ -37,7 +37,6 @@ import org.dolphinemu.dolphinemu.databinding.ActivityEmulationBinding
 import org.dolphinemu.dolphinemu.databinding.DialogInputAdjustBinding
 import org.dolphinemu.dolphinemu.databinding.DialogNfcFiguresManagerBinding
 import org.dolphinemu.dolphinemu.features.gba.GbaEmulationManager
-import org.dolphinemu.dolphinemu.features.gba.GbaLibrary
 import org.dolphinemu.dolphinemu.features.infinitybase.InfinityConfig
 import org.dolphinemu.dolphinemu.features.infinitybase.model.Figure
 import org.dolphinemu.dolphinemu.features.infinitybase.ui.FigureSlot
@@ -351,7 +350,6 @@ class EmulationActivity : AppCompatActivity(), ThemeProvider {
     override fun onDestroy() {
         super.onDestroy()
         gba.onDestroy()
-        GbaLibrary.setGCLeftOffset(0)
         settings.close()
     }
 
@@ -465,7 +463,7 @@ class EmulationActivity : AppCompatActivity(), ThemeProvider {
         popup.show()
     }
 
-    fun hasActiveGbaScreens(): Boolean = gba.gbaViews.isNotEmpty()
+    val hasActiveGbaScreens get() = gba.gbaViews.isNotEmpty()
 
     fun showGbaControlsMenu(anchor: View) {
         val popup = PopupMenu(this, anchor)
@@ -553,10 +551,7 @@ class EmulationActivity : AppCompatActivity(), ThemeProvider {
             MENU_ACTION_EXIT -> emulationFragment!!.stopEmulation()
             MENU_ACTION_GBA_SNAP -> gba.toggleGBASnap()
             MENU_ACTION_GBA_VOLUME -> gba.adjustGbaVolume()
-            MENU_ACTION_GBA_RESET -> {
-                gba.resetGBAScreens()
-                binding.root.post { gba.applyGbaLayout() }
-            }
+            MENU_ACTION_GBA_RESET -> gba.resetGBAScreens()
             MENU_ACTION_GBA_RESET_CORE -> gba.resetGbaCore()
             MENU_ACTION_GBA_SLOT -> gba.showGbaSlotSelection()
         }

@@ -159,12 +159,13 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
             typeface = android.graphics.Typeface.DEFAULT_BOLD
             textAlign = android.graphics.Paint.Align.CENTER
         }
+        val text = "GBA ${gbaControllerIndex + 1}"
         val r = android.graphics.RectF(
             bounds.left.toFloat(), bounds.top.toFloat(),
-            bounds.left + 36f, bounds.top + 18f
+            bounds.left + 58f, bounds.top + 20f
         )
         canvas.drawRoundRect(r, 6f, 6f, bp)
-        canvas.drawText("GBA", r.left + 18f, r.top + 14f, tp)
+        canvas.drawText(text, r.centerX(), r.top + 16f, tp)
     }
 
     private fun processOverlayTouch(

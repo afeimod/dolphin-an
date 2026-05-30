@@ -94,7 +94,6 @@
     <string name="emulation_gba_volume_slot">Slot %1$d: %2$d%%</string>
     <string name="emulation_gba_slot_selection">GBA Slot Selection</string>
     <string name="gba_slot_name">Slot %1$d</string>
-    <string name="gba_rom_path_description"></string>
     <string name="wii_submenu">Wii</string>
     <string name="wii_misc_settings">Misc Settings</string>
     <string name="wii_sd_card_settings">SD Card Settings</string>

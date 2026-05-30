@@ -71,7 +71,7 @@ class MenuFragment : Fragment(), View.OnClickListener {
         }
 
         val emulationActivity = requireActivity() as EmulationActivity
-        if(!emulationActivity.hasActiveGbaScreens()){
+        if (!emulationActivity.hasActiveGbaScreens) {
             binding.menuGbaControls.visibility = View.GONE
         }
 
