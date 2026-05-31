@@ -60,8 +60,6 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
     private var controllerIndex = 0
     private var buttonBeingConfigured: InputOverlayDrawableButton? = null
     private var dpadBeingConfigured: InputOverlayDrawableDpad? = null
-    private var gbaButtonBeingConfigured: InputOverlayDrawableButton? = null
-    private var gbaDpadBeingConfigured: InputOverlayDrawableDpad? = null
     private var joystickBeingConfigured: InputOverlayDrawableJoystick? = null
 
     private val preferences: SharedPreferences
@@ -334,7 +332,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
             )
         }
 
-        //Process IR Pointer if no other inputs active
+        // Process IR Pointer if no other inputs active
         if (!pressed && overlayPointer != null) {
             overlayPointer!!.onTouch(event)
             InputOverrider.setControlState(
@@ -364,7 +362,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
         // Maybe combine Button and Joystick as subclasses of the same parent?
         // Or maybe create an interface like IMoveableHUDControl?
 
-        for (button in overlayButtons) {
+        for (button in overlayButtons + gbaOverlayButtons) {
             // Determine the button state to apply based on the MotionEvent action flag.
             when (event.action and MotionEvent.ACTION_MASK) {
                 MotionEvent.ACTION_DOWN,
@@ -401,7 +399,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
             }
         }
 
-        for (dpad in overlayDpads) {
+        for (dpad in overlayDpads + gbaOverlayDpads) {
             // Determine the button state to apply based on the MotionEvent action flag.
             when (event.action and MotionEvent.ACTION_MASK) {
                 MotionEvent.ACTION_DOWN,
@@ -472,76 +470,7 @@ class InputOverlay(context: Context?, attrs: AttributeSet?) : SurfaceView(contex
                 }
             }
         }
-        for (button in gbaOverlayButtons) {
-            when (event.action and MotionEvent.ACTION_MASK) {
-                MotionEvent.ACTION_DOWN,
-                MotionEvent.ACTION_POINTER_DOWN -> {
-                    if (gbaButtonBeingConfigured == null &&
-                        button.bounds.contains(fingerPositionX, fingerPositionY)
-                    ) {
-                        gbaButtonBeingConfigured = button
-                        gbaButtonBeingConfigured?.onConfigureTouch(event)
-                    }
-                }
 
-                MotionEvent.ACTION_MOVE -> {
-                    if (gbaButtonBeingConfigured != null) {
-                        gbaButtonBeingConfigured?.onConfigureTouch(event)
-                        invalidate()
-                        return true
-                    }
-                }
-
-                MotionEvent.ACTION_UP,
-                MotionEvent.ACTION_POINTER_UP -> {
-                    if (gbaButtonBeingConfigured == button) {
-                        saveControlPosition(
-                            gbaButtonBeingConfigured!!.legacyId,
-                            gbaButtonBeingConfigured!!.bounds.left,
-                            gbaButtonBeingConfigured!!.bounds.top,
-                            orientation
-                        )
-                        gbaButtonBeingConfigured = null
-                    }
-                }
-            }
-        }
-        for (dpad in gbaOverlayDpads) {
-            when (event.action and MotionEvent.ACTION_MASK) {
-                MotionEvent.ACTION_DOWN,
-                MotionEvent.ACTION_POINTER_DOWN -> {
-                    if (gbaDpadBeingConfigured == null && dpad.bounds.contains(
-                            fingerPositionX,
-                            fingerPositionY
-                        )
-                    ) {
-                        gbaDpadBeingConfigured = dpad
-                        gbaDpadBeingConfigured?.onConfigureTouch(event)
-                    }
-                }
-
-                MotionEvent.ACTION_MOVE -> {
-                    if (gbaDpadBeingConfigured != null) {
-                        gbaDpadBeingConfigured?.onConfigureTouch(event)
-                        invalidate()
-                        return true
-                    }
-                }
-
-                MotionEvent.ACTION_UP,
-                MotionEvent.ACTION_POINTER_UP -> {
-                    if (gbaDpadBeingConfigured == dpad) {
-                        saveControlPosition(
-                            gbaDpadBeingConfigured!!.legacyId,
-                            gbaDpadBeingConfigured!!.bounds.left,
-                            gbaDpadBeingConfigured!!.bounds.top,
-                            orientation
-                        )
-                        gbaDpadBeingConfigured = null
-                    }
-                }
-            }
-        }
         return true
     }
 
