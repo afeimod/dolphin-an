@@ -55,4 +55,16 @@ Java_org_dolphinemu_dolphinemu_features_settings_model_AchievementModel_shutdown
   AchievementManager::GetInstance().Shutdown();
 }
 
+JNIEXPORT void JNICALL
+Java_org_dolphinemu_dolphinemu_features_settings_model_AchievementModel_reload(JNIEnv* env, jclass)
+{
+  auto& instance = AchievementManager::GetInstance();
+  const bool was_initialized = instance.GetClient() != nullptr;
+
+  instance.Shutdown();
+
+  if (was_initialized)
+    instance.Init(nullptr);
+}
+
 }  // extern "C"
