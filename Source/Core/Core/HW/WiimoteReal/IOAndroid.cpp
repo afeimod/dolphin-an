@@ -3,6 +3,9 @@
 
 #include "Core/HW/WiimoteReal/IOAndroid.h"
 
+#include <chrono>
+#include <thread>
+
 #include <jni.h>
 
 #include <fmt/format.h>
@@ -46,10 +49,23 @@ auto WiimoteScannerAndroid::FindAttachedWiimotes() -> FindResults
       if (!wiimote->ConnectInternal())
         continue;
 
-      // TODO: We make no attempt to differentiate balance boards here.
-      // wiimote->IsBalanceBoard() would probably be enough to do that.
+      // Differentiate balance boards so they are routed to the balance
+      // board results rather than being treated as a regular Wii Remote.
+      // The Balance Board's extension can take a moment to be reported
+      // after connecting through the DolphinBar, so retry detection a few
+      // times to avoid racing and misclassifying the board as a Wii Remote.
+      bool is_balance_board = false;
+      for (int attempt = 0; attempt != 10 && !is_balance_board; ++attempt)
+      {
+        is_balance_board = wiimote->IsBalanceBoard();
+        if (!is_balance_board)
+          std::this_thread::sleep_for(std::chrono::milliseconds(100));
+      }
 
-      results.wii_remotes.emplace_back(std::move(wiimote));
+      if (is_balance_board)
+        results.balance_boards.emplace_back(std::move(wiimote));
+      else
+        results.wii_remotes.emplace_back(std::move(wiimote));
     }
   }
 
