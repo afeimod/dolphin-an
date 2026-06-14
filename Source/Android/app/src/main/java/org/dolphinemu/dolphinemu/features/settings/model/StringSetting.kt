@@ -101,6 +101,12 @@ enum class StringSetting(
         Settings.SECTION_ACHIEVEMENTS,
         "ApiToken",
         ""
+    ),
+    ACHIEVEMENTS_HOST_URL(
+        Settings.FILE_ACHIEVEMENTS,
+        Settings.SECTION_ACHIEVEMENTS,
+        "HostUrl",
+        ""
     );
 
     override val isOverridden: Boolean
