@@ -58,6 +58,7 @@
     <ClCompile Include="Common\NandPathsTest.cpp" />
     <ClCompile Include="Common\SettingsHandlerTest.cpp" />
     <ClCompile Include="Common\SPSCQueueTest.cpp" />
+    <ClCompile Include="Common\StbImageTest.cpp" />
     <ClCompile Include="Common\StringUtilTest.cpp" />
     <ClCompile Include="Common\SwapTest.cpp" />
     <ClCompile Include="Common\WorkQueueThreadTest.cpp" />

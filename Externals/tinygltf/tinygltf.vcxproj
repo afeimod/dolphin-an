@@ -18,6 +18,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <AdditionalIncludeDirectories>tinygltf;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>TINYGLTF_NO_STB_IMAGE;TINYGLTF_NO_STB_IMAGE_WRITE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -25,8 +26,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="tinygltf/json.hpp" />
-    <ClInclude Include="tinygltf/stb_image.h" />
-    <ClInclude Include="tinygltf/stb_image_write.h" />
     <ClInclude Include="tinygltf/tiny_gltf.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

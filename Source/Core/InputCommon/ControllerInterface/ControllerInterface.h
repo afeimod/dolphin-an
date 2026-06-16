@@ -32,7 +32,7 @@
 #define CIFACE_USE_PIPES
 #endif
 #define CIFACE_USE_DUALSHOCKUDPCLIENT
-#if defined(HAVE_SDL3)
+#if defined(HAVE_SDL)
 #define CIFACE_USE_SDL
 #endif
 #if defined(HAVE_HIDAPI)

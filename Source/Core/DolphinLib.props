@@ -15,6 +15,14 @@
     <ClInclude Include="AudioCommon\SurroundDecoder.h" />
     <ClInclude Include="AudioCommon\WASAPIStream.h" />
     <ClInclude Include="AudioCommon\WaveFile.h" />
+    <ClInclude Include="CameraCommon\CameraBackend\CameraBackend.h" />
+    <ClInclude Include="CameraCommon\CameraBackend\NullCameraBackend.h" />
+    <ClInclude Include="CameraCommon\CameraBackend\SDLCameraBackend.h" />
+    <ClInclude Include="CameraCommon\CameraInterface\CameraInterface.h" />
+    <ClInclude Include="CameraCommon\CameraInterface\NullCameraInterface.h" />
+    <ClInclude Include="CameraCommon\CameraInterface\SDLCameraInterface.h" />
+    <ClInclude Include="CameraCommon\CameraOrchestrator.h" />
+    <ClInclude Include="CameraCommon\CameraQualifier.h" />
     <ClInclude Include="Common\Align.h" />
     <ClInclude Include="Common\Analytics.h" />
     <ClInclude Include="Common\Assert.h" />
@@ -126,6 +134,7 @@
     <ClInclude Include="Common\HostDisassembler.h" />
     <ClInclude Include="Common\HRWrap.h" />
     <ClInclude Include="Common\HttpRequest.h" />
+    <ClInclude Include="Common\HttpServer.h" />
     <ClInclude Include="Common\Image.h" />
     <ClInclude Include="Common\IniFile.h" />
     <ClInclude Include="Common\Inline.h" />
@@ -166,6 +175,7 @@
     <ClInclude Include="Common\SocketContext.h" />
     <ClInclude Include="Common\SpanUtils.h" />
     <ClInclude Include="Common\SPSCQueue.h" />
+    <ClInclude Include="Common\StbImage.h" />
     <ClInclude Include="Common\StringLiteral.h" />
     <ClInclude Include="Common\StringUtil.h" />
     <ClInclude Include="Common\Swap.h" />
@@ -351,6 +361,7 @@
     <ClInclude Include="Core\HW\Triforce\MarioKartGP.h" />
     <ClInclude Include="Core\HW\Triforce\SerialDevice.h" />
     <ClInclude Include="Core\HW\Triforce\Touchscreen.h" />
+    <ClInclude Include="Core\HW\Triforce\Camera.h" />
     <ClInclude Include="Core\HW\VideoInterface.h" />
     <ClInclude Include="Core\HW\WII_IPC.h" />
     <ClInclude Include="Core\HW\Wiimote.h" />
@@ -829,6 +840,12 @@
     <ClCompile Include="AudioCommon\SurroundDecoder.cpp" />
     <ClCompile Include="AudioCommon\WASAPIStream.cpp" />
     <ClCompile Include="AudioCommon\WaveFile.cpp" />
+    <ClCompile Include="CameraCommon\CameraBackend\NullCameraBackend.cpp" />
+    <ClCompile Include="CameraCommon\CameraBackend\SDLCameraBackend.cpp" />
+    <ClCompile Include="CameraCommon\CameraInterface\NullCameraInterface.cpp" />
+    <ClCompile Include="CameraCommon\CameraInterface\SDLCameraInterface.cpp" />
+    <ClCompile Include="CameraCommon\CameraOrchestrator.cpp" />
+    <ClCompile Include="CameraCommon\CameraQualifier.cpp" />
     <ClCompile Include="Common\Analytics.cpp" />
     <ClCompile Include="Common\Assembler\AssemblerShared.cpp" />
     <ClCompile Include="Common\Assembler\AssemblerTables.cpp" />
@@ -866,6 +883,7 @@
     <ClCompile Include="Common\HostDisassembler.cpp" />
     <ClCompile Include="Common\HRWrap.cpp" />
     <ClCompile Include="Common\HttpRequest.cpp" />
+    <ClCompile Include="Common\HttpServer.cpp" />
     <ClCompile Include="Common\Image.cpp" />
     <ClCompile Include="Common\IniFile.cpp" />
     <ClCompile Include="Common\IOFile.cpp" />
@@ -888,6 +906,7 @@
     <ClCompile Include="Common\SettingsHandler.cpp" />
     <ClCompile Include="Common\SFMLHelper.cpp" />
     <ClCompile Include="Common\SocketContext.cpp" />
+    <ClCompile Include="Common\StbImage.cpp" />
     <ClCompile Include="Common\StringUtil.cpp" />
     <ClCompile Include="Common\SymbolDB.cpp" />
     <ClCompile Include="Common\Thread.cpp" />
@@ -1060,11 +1079,16 @@
     <ClCompile Include="Core\HW\Triforce\MarioKartGP.cpp" />
     <ClCompile Include="Core\HW\Triforce\SerialDevice.cpp" />
     <ClCompile Include="Core\HW\Triforce\Touchscreen.cpp" />
+    <ClCompile Include="Core\HW\Triforce\Camera.cpp">
+      <ObjectFileName>$(IntDir)Triforce%(Filename).obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Core\HW\VideoInterface.cpp" />
     <ClCompile Include="Core\HW\WII_IPC.cpp" />
     <ClCompile Include="Core\HW\Wiimote.cpp" />
     <ClCompile Include="Core\HW\WiimoteCommon\DataReport.cpp" />
-    <ClCompile Include="Core\HW\WiimoteEmu\Camera.cpp" />
+    <ClCompile Include="Core\HW\WiimoteEmu\Camera.cpp">
+      <ObjectFileName>$(IntDir)WiimoteEmu%(Filename).obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Core\HW\WiimoteEmu\DesiredWiimoteState.cpp" />
     <ClCompile Include="Core\HW\WiimoteEmu\Dynamics.cpp" />
     <ClCompile Include="Core\HW\WiimoteEmu\EmuSubroutines.cpp" />
